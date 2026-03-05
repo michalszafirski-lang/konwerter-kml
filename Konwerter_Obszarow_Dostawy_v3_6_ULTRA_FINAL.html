@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konwerter Obszarów Dostawy v3.6 ULTRA FINAL - XLS → KML</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .version {
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .upload-section {
+            margin-bottom: 30px;
+        }
+        
+        .upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .upload-box:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+            transform: translateY(-2px);
+        }
+        
+        .upload-box.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        .section-title {
+            color: #667eea;
+            font-size: 1.3em;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .restaurant-list {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .restaurant-card {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .restaurant-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .restaurant-card.updated {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        
+        .restaurant-card.updated::before {
+            content: "🔄 NOWA AKTUALIZACJA";
+            display: inline-block;
+            background: #ffc107;
+            color: #000;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .restaurant-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .restaurant-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .download-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        
+        .download-btn:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+        
+        .download-all-btn {
+            background: #17a2b8;
+            margin: 20px 0;
+        }
+        
+        .download-all-btn:hover {
+            background: #138496;
+        }
+        
+        .simple-list {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .simple-list-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+        
+        .simple-list-item:hover {
+            background: #f0f2ff;
+        }
+        
+        .simple-list-item:last-child {
+            border-bottom: none;
+        }
+        
+        .simple-list-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .simple-list-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .simple-list-info {
+            font-size: 0.85em;
+            color: #666;
+        }
+        
+        .simple-download-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s;
+        }
+        
+        .simple-download-btn:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .update-date {
+            background: #ffc107;
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .restaurant-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .simple-list-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍕 Konwerter Obszarów Dostawy</h1>
+            <p>Automatyczna konwersja XLS → KML dla pizzerii Da Grasso</p>
+            <div class="version">v3.6 ULTRA FINAL | ✅ Stałe indeksy - 100% niezawodne!</div>
+        </div>
+        
+        <div class="content">
+            <!-- Sekcja: Plik XLS -->
+            <div class="upload-section">
+                <h2 class="section-title">📊 Wgraj raport XLS</h2>
+                <div class="upload-box" id="xlsDropZone">
+                    <div class="upload-icon">📄</div>
+                    <h3>Przeciągnij plik XLS tutaj</h3>
+                    <p>lub kliknij, aby wybrać plik</p>
+                    <input type="file" id="xlsFile" class="file-input" accept=".xls,.xlsx">
+                </div>
+                <div id="xlsStatus" class="status"></div>
+            </div>
+            
+            <!-- Przycisk konwersji -->
+            <button id="convertBtn" class="btn" style="width: 100%; padding: 15px; font-size: 1.2em;" disabled>
+                ⚙️ Konwertuj na KML
+            </button>
+            
+            <!-- Pasek postępu -->
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+            
+            <!-- Statystyki -->
+            <div id="statsContainer" style="display:none;">
+                <h2 class="section-title">📈 Statystyki</h2>
+                <div class="stats" id="stats"></div>
+            </div>
+            
+            <!-- Najnowsze aktualizacje -->
+            <div id="updatedContainer" style="display:none;">
+                <h2 class="section-title">🔄 Najnowsze aktualizacje</h2>
+                <button id="downloadUpdatedBtn" class="btn download-all-btn" style="width: 100%; padding: 15px; font-size: 1.1em;">
+                    📦 Pobierz wszystkie aktualizacje (ZIP)
+                </button>
+                <div id="updatedList" class="restaurant-list"></div>
+            </div>
+            
+            <!-- Pozostałe restauracje -->
+            <div id="othersContainer" style="display:none;">
+                <h2 class="section-title">📋 Pozostałe restauracje</h2>
+                <button id="downloadOthersBtn" class="btn download-all-btn" style="width: 100%; padding: 15px; font-size: 1.1em;">
+                    📦 Pobierz pozostałe (ZIP)
+                </button>
+                <div id="othersList" class="simple-list"></div>
+            </div>
+            
+            <!-- Pobierz wszystko -->
+            <div id="downloadAllContainer" style="display:none; margin-top: 30px;">
+                <button id="downloadAllBtn" class="btn" style="width: 100%; padding: 15px; font-size: 1.2em; background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                    📦 Pobierz WSZYSTKIE pliki KML (ZIP)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        // ===== WBUDOWANE MAPOWANIE TMS ID =====
+        const EMBEDDED_TMS_MAPPING = [
+  {
+    "dgId": "Gliwice",
+    "tmsId": "1268995",
+    "nazwa": "obszar dowozu"
+  },
+  {
+    "dgId": "10201291",
+    "tmsId": "1772534",
+    "nazwa": "Da Grasso Plac Gwiaździsty (Koszalin)"
+  },
+  {
+    "dgId": "10501278",
+    "tmsId": "2454884",
+    "nazwa": "Szczecin Srodmiescie"
+  },
+  {
+    "dgId": "20404083",
+    "tmsId": "1454276",
+    "nazwa": "Gdansk - Przymorze"
+  },
+  {
+    "dgId": "20505083",
+    "tmsId": "1454266",
+    "nazwa": "Gdansk - Wrzeszcz"
+  },
+  {
+    "dgId": "20601109",
+    "tmsId": "3247228",
+    "nazwa": "Gdynia - Centrum"
+  },
+  {
+    "dgId": "20702179",
+    "tmsId": "1277465",
+    "nazwa": "Chylonia"
+  },
+  {
+    "dgId": "20803256",
+    "tmsId": "1665814",
+    "nazwa": "Da Grasso Gdynia-Dąbrowa"
+  },
+  {
+    "dgId": "20904179",
+    "tmsId": "1739904",
+    "nazwa": "Gdynia - Obluze"
+  },
+  {
+    "dgId": "21001044",
+    "tmsId": "1918064",
+    "nazwa": "Kościerzyna"
+  },
+  {
+    "dgId": "21201336",
+    "tmsId": "8998128",
+    "nazwa": "Da Grasso Malbork, 17 Marca"
+  },
+  {
+    "dgId": "21401047",
+    "tmsId": "1269485",
+    "nazwa": "Sopot"
+  },
+  {
+    "dgId": "21501255",
+    "tmsId": "1739724",
+    "nazwa": "Starogard Gdanski"
+  },
+  {
+    "dgId": "21601256",
+    "tmsId": "1754806",
+    "nazwa": "Rumia"
+  },
+  {
+    "dgId": "21807231",
+    "tmsId": "1918424",
+    "nazwa": "Da Grasso Jabłoniowa"
+  },
+  {
+    "dgId": "21901234",
+    "tmsId": "2578448",
+    "nazwa": "Chojnice"
+  },
+  {
+    "dgId": "21901349",
+    "tmsId": "2578448",
+    "nazwa": "Da Grasso Chojnice, Grobelna"
+  },
+  {
+    "dgId": "21908244",
+    "tmsId": "1912594",
+    "nazwa": "Gdansk"
+  },
+  {
+    "dgId": "22001306",
+    "tmsId": "3831590",
+    "nazwa": "Da Grasso Tczew"
+  },
+  {
+    "dgId": "22101255",
+    "tmsId": "8909968",
+    "nazwa": "Pruszcz Gdański"
+  },
+  {
+    "dgId": "30201049",
+    "tmsId": "1921914",
+    "nazwa": "Ilawa"
+  },
+  {
+    "dgId": "30301281",
+    "tmsId": "2631534",
+    "nazwa": "Olsztyn"
+  },
+  {
+    "dgId": "30401110",
+    "tmsId": "1893844",
+    "nazwa": "Da Grasso Kutno"
+  },
+  {
+    "dgId": "30401295",
+    "tmsId": "3333138",
+    "nazwa": "Ełk"
+  },
+  {
+    "dgId": "30507285",
+    "tmsId": "2847124",
+    "nazwa": "Gizycko"
+  },
+  {
+    "dgId": "30601285",
+    "tmsId": "8944968",
+    "nazwa": "Mikolajki"
+  },
+  {
+    "dgId": "40101171",
+    "tmsId": "1713534",
+    "nazwa": "Grajewo"
+  },
+  {
+    "dgId": "40301177",
+    "tmsId": "1343636",
+    "nazwa": "Suwalki"
+  },
+  {
+    "dgId": "40301321",
+    "tmsId": "1343636",
+    "nazwa": "Suwałki"
+  },
+  {
+    "dgId": "40501124",
+    "tmsId": "1692124",
+    "nazwa": "Bialystok - Centrum"
+  },
+  {
+    "dgId": "40705171",
+    "tmsId": "1713654",
+    "nazwa": "Bialystok - Dziesieciny"
+  },
+  {
+    "dgId": "50202188",
+    "tmsId": "4082178",
+    "nazwa": "Da Grasso Gorzów Wielkopolski"
+  },
+  {
+    "dgId": "50301100",
+    "tmsId": "1340656",
+    "nazwa": "Zielona Gora - Podgorna"
+  },
+  {
+    "dgId": "50402100",
+    "tmsId": "1297565",
+    "nazwa": "Zielona Gora - Niepodleglosci"
+  },
+  {
+    "dgId": "51601332",
+    "tmsId": "9114510",
+    "nazwa": "Nowa Sol"
+  },
+  {
+    "dgId": "60501267",
+    "tmsId": "2076838",
+    "nazwa": "Ostrow Wielkopolski"
+  },
+  {
+    "dgId": "60601096",
+    "tmsId": "1267755",
+    "nazwa": "Poznan - Centrum"
+  },
+  {
+    "dgId": "60801313",
+    "tmsId": "8614410",
+    "nazwa": "Dabrowka"
+  },
+  {
+    "dgId": "60901350",
+    "tmsId": "9370298",
+    "nazwa": "Swarzedz"
+  },
+  {
+    "dgId": "61004121",
+    "tmsId": "1339516",
+    "nazwa": "Poznan - Debiec"
+  },
+  {
+    "dgId": "61004350",
+    "tmsId": "9370288",
+    "nazwa": "Da Grasso Poznań, 28 Czerwca 1956"
+  },
+  {
+    "dgId": "61101236",
+    "tmsId": "1915884",
+    "nazwa": "Pila"
+  },
+  {
+    "dgId": "61101351",
+    "tmsId": "1915884",
+    "nazwa": "Piła"
+  },
+  {
+    "dgId": "61105105",
+    "tmsId": "1666124",
+    "nazwa": "Poznan Posnania"
+  },
+  {
+    "dgId": "70101269",
+    "tmsId": "2400738",
+    "nazwa": "Brodnica"
+  },
+  {
+    "dgId": "70501290",
+    "tmsId": "3109858",
+    "nazwa": "Bydgoszcz"
+  },
+  {
+    "dgId": "70501363",
+    "tmsId": "9790626",
+    "nazwa": "Da Grasso Bydgoszcz, Nowodworska"
+  },
+  {
+    "dgId": "70801034",
+    "tmsId": "1348416",
+    "nazwa": "Swiecie"
+  },
+  {
+    "dgId": "80202249",
+    "tmsId": "1606456",
+    "nazwa": "Grodzisk Mazowiecki"
+  },
+  {
+    "dgId": "81401041",
+    "tmsId": "1746354",
+    "nazwa": "Piaseczno"
+  },
+  {
+    "dgId": "81801249",
+    "tmsId": "1774204",
+    "nazwa": "Pruszkow"
+  },
+  {
+    "dgId": "82301129",
+    "tmsId": "1921854",
+    "nazwa": "Siedlce"
+  },
+  {
+    "dgId": "82302129",
+    "tmsId": "3792480",
+    "nazwa": "Siedlce - Hlasko"
+  },
+  {
+    "dgId": "82702016",
+    "tmsId": "1575924",
+    "nazwa": "Warszawa Bemowo Jelonki"
+  },
+  {
+    "dgId": "82702314",
+    "tmsId": "8479328",
+    "nazwa": "Bemowo"
+  },
+  {
+    "dgId": "82803088",
+    "tmsId": "1271095",
+    "nazwa": "Warszawa - Bielany"
+  },
+  {
+    "dgId": "83005002",
+    "tmsId": "1927364",
+    "nazwa": "Gocław"
+  },
+  {
+    "dgId": "83207161",
+    "tmsId": "1277375",
+    "nazwa": "Warszawa Mokotow Sluzewiec"
+  },
+  {
+    "dgId": "83208341",
+    "tmsId": "9380178",
+    "nazwa": "Warszawa - Mokotow Sluzewiec"
+  },
+  {
+    "dgId": "83409076",
+    "tmsId": "1267835",
+    "nazwa": "Warszawa Powisle"
+  },
+  {
+    "dgId": "83611302",
+    "tmsId": "3524758",
+    "nazwa": "Warszawa - Stary Mokotow"
+  },
+  {
+    "dgId": "83813020",
+    "tmsId": "1340346",
+    "nazwa": "Warszawa - Gilarska"
+  },
+  {
+    "dgId": "84116130",
+    "tmsId": "1272795",
+    "nazwa": "Ursynów"
+  },
+  {
+    "dgId": "84318017",
+    "tmsId": "1340056",
+    "nazwa": "Warszawa Włochy"
+  },
+  {
+    "dgId": "84419076",
+    "tmsId": "3243504",
+    "nazwa": "Warszawa - Wola"
+  },
+  {
+    "dgId": "84801216",
+    "tmsId": "1574864",
+    "nazwa": "Zabki"
+  },
+  {
+    "dgId": "85121227",
+    "tmsId": "1290945",
+    "nazwa": "Warszawa - Bialoleka-Tarchomin"
+  },
+  {
+    "dgId": "85427284",
+    "tmsId": "2603134",
+    "nazwa": "Warszawa - Derby"
+  },
+  {
+    "dgId": "85503288",
+    "tmsId": "3045708",
+    "nazwa": "Radom Centrum"
+  },
+  {
+    "dgId": "85624023",
+    "tmsId": "1270425",
+    "nazwa": "Warszawa - Ochota"
+  },
+  {
+    "dgId": "85926297",
+    "tmsId": "3402238",
+    "nazwa": "Warszawa - Wilanow"
+  },
+  {
+    "dgId": "86001249",
+    "tmsId": "1943754",
+    "nazwa": "Błonie"
+  },
+  {
+    "dgId": "86201257",
+    "tmsId": "3635108",
+    "nazwa": "Marki"
+  },
+  {
+    "dgId": "86609325",
+    "tmsId": "4408050",
+    "nazwa": "Warszawa - Powisle"
+  },
+  {
+    "dgId": "86728362",
+    "tmsId": "9858716",
+    "nazwa": "Da Grasso Warszawa, Ursus"
+  },
+  {
+    "dgId": "90101191",
+    "tmsId": "1929954",
+    "nazwa": "Da Grasso Oleśnica, Skłodowskiej-Curie"
+  },
+  {
+    "dgId": "90401100",
+    "tmsId": "1364326",
+    "nazwa": "Swidnica"
+  },
+  {
+    "dgId": "90404279",
+    "tmsId": "2511194",
+    "nazwa": "Wroclaw Gaj"
+  },
+  {
+    "dgId": "90404280",
+    "tmsId": "2511194",
+    "nazwa": "Wrocław, Gaj"
+  },
+  {
+    "dgId": "90404281",
+    "tmsId": "2511194",
+    "nazwa": "Wrocław, Gaj"
+  },
+  {
+    "dgId": "90405345",
+    "tmsId": "3704128",
+    "nazwa": "Wrocław Gaj"
+  },
+  {
+    "dgId": "90501162",
+    "tmsId": "1340666",
+    "nazwa": "Walbrzych - Piaskowa Gora"
+  },
+  {
+    "dgId": "90703100",
+    "tmsId": "1687074",
+    "nazwa": "Walbrzych - Rycerska"
+  },
+  {
+    "dgId": "91307226",
+    "tmsId": "1274255",
+    "nazwa": "Wroclaw - Karlowice"
+  },
+  {
+    "dgId": "91401075",
+    "tmsId": "1528704",
+    "nazwa": "Glogow"
+  },
+  {
+    "dgId": "91601103",
+    "tmsId": "1348476",
+    "nazwa": "Legnica"
+  },
+  {
+    "dgId": "91701299",
+    "tmsId": "3480548",
+    "nazwa": "Lubin"
+  },
+  {
+    "dgId": "91801318",
+    "tmsId": "4406570",
+    "nazwa": "Boleslawiec"
+  },
+  {
+    "dgId": "100101193",
+    "tmsId": "1918084",
+    "nazwa": "Andrespol"
+  },
+  {
+    "dgId": "100201088",
+    "tmsId": "1634006",
+    "nazwa": "Belchatow"
+  },
+  {
+    "dgId": "100301089",
+    "tmsId": "1345556",
+    "nazwa": "Brzeziny"
+  },
+  {
+    "dgId": "100401097",
+    "tmsId": "1875074",
+    "nazwa": "Da Grasso Konstantynów Łódzki"
+  },
+  {
+    "dgId": "100501235",
+    "tmsId": "1364216",
+    "nazwa": "Da Grasso Kutno"
+  },
+  {
+    "dgId": "100701088",
+    "tmsId": "1519914",
+    "nazwa": "Bałuty"
+  },
+  {
+    "dgId": "101307105",
+    "tmsId": "1267665",
+    "nazwa": "Lodz - Retkinia"
+  },
+  {
+    "dgId": "101307237",
+    "tmsId": "9953363",
+    "nazwa": "Da Grasso Łódź, Retkinia"
+  },
+  {
+    "dgId": "101408087",
+    "tmsId": "1365566",
+    "nazwa": "Da Grasso, Teofilów"
+  },
+  {
+    "dgId": "101518193",
+    "tmsId": "1774624",
+    "nazwa": "Lodz - Widzew"
+  },
+  {
+    "dgId": "101610105",
+    "tmsId": "1365886",
+    "nazwa": "Da Grasso Łódź Zachodnia"
+  },
+  {
+    "dgId": "101701112",
+    "tmsId": "1292135",
+    "nazwa": "Opoczno"
+  },
+  {
+    "dgId": "101802309",
+    "tmsId": "3751168",
+    "nazwa": "Pabianice"
+  },
+  {
+    "dgId": "101802360",
+    "tmsId": "3751168",
+    "nazwa": "Pabianice"
+  },
+  {
+    "dgId": "101901112",
+    "tmsId": "1292165",
+    "nazwa": "Piotrkow Trybunalski"
+  },
+  {
+    "dgId": "102101130",
+    "tmsId": "1272815",
+    "nazwa": "Sieradz"
+  },
+  {
+    "dgId": "102401232",
+    "tmsId": "1587736",
+    "nazwa": "Zgierz"
+  },
+  {
+    "dgId": "102401233",
+    "tmsId": "1587736",
+    "nazwa": "Zgierz"
+  },
+  {
+    "dgId": "102518329",
+    "tmsId": "8742008",
+    "nazwa": "Lodz - Radogoszcz"
+  },
+  {
+    "dgId": "102601225",
+    "tmsId": "3366178",
+    "nazwa": "Aleksandrow Lodzki"
+  },
+  {
+    "dgId": "102814225",
+    "tmsId": "1277825",
+    "nazwa": "Chojny"
+  },
+  {
+    "dgId": "102915193",
+    "tmsId": "1705606",
+    "nazwa": "Janów"
+  },
+  {
+    "dgId": "102915237",
+    "tmsId": "1293965",
+    "nazwa": "Lodz - Dabrowa"
+  },
+  {
+    "dgId": "103001287",
+    "tmsId": "2889264",
+    "nazwa": "Tomaszow Mazowiecki"
+  },
+  {
+    "dgId": "103116283",
+    "tmsId": "2735704",
+    "nazwa": "Lodz Lumumbowo"
+  },
+  {
+    "dgId": "103201289",
+    "tmsId": "3472908",
+    "nazwa": "Zdunska Wola"
+  },
+  {
+    "dgId": "103317193",
+    "tmsId": "9937573",
+    "nazwa": "Lodz Nowosolna"
+  },
+  {
+    "dgId": "103317338",
+    "tmsId": "9086191",
+    "nazwa": "Lodz - Nowosolna"
+  },
+  {
+    "dgId": "103401089",
+    "tmsId": "8697438",
+    "nazwa": "Skierniewice"
+  },
+  {
+    "dgId": "103503320",
+    "tmsId": "1901754",
+    "nazwa": "Lodz Gorna"
+  },
+  {
+    "dgId": "103701338",
+    "tmsId": "9078068",
+    "nazwa": "Radomsko"
+  },
+  {
+    "dgId": "110101390",
+    "tmsId": "19001992",
+    "nazwa": "Chelm"
+  },
+  {
+    "dgId": "110201337",
+    "tmsId": "8995678",
+    "nazwa": "Lublin - Kalinowszczyzna"
+  },
+  {
+    "dgId": "110303271",
+    "tmsId": "2397768",
+    "nazwa": "Lublin - Centrum"
+  },
+  {
+    "dgId": "110401184",
+    "tmsId": "1343156",
+    "nazwa": "Lukow"
+  },
+  {
+    "dgId": "110501157",
+    "tmsId": "1348466",
+    "nazwa": "Zamosc"
+  },
+  {
+    "dgId": "110601184",
+    "tmsId": "1343166",
+    "nazwa": "Da Grasso Puławy"
+  },
+  {
+    "dgId": "110601373",
+    "tmsId": "9998903",
+    "nazwa": "Da Grasso Puławy"
+  },
+  {
+    "dgId": "130101054",
+    "tmsId": "1340606",
+    "nazwa": "Bedzin"
+  },
+  {
+    "dgId": "130201322",
+    "tmsId": "4410970",
+    "nazwa": "Knurow"
+  },
+  {
+    "dgId": "130302296",
+    "tmsId": "3431318",
+    "nazwa": "Chorzow"
+  },
+  {
+    "dgId": "130602210",
+    "tmsId": "1543414",
+    "nazwa": "Czestochowa - Poludnie"
+  },
+  {
+    "dgId": "130701187",
+    "tmsId": "1268845",
+    "nazwa": "Dabrowa Gornicza"
+  },
+  {
+    "dgId": "130801172",
+    "tmsId": "1268995",
+    "nazwa": "Gliwice"
+  },
+  {
+    "dgId": "130801311",
+    "tmsId": "3856210",
+    "nazwa": "Czechowice - Dziedzice"
+  },
+  {
+    "dgId": "130801368",
+    "tmsId": "9844156",
+    "nazwa": "Legionów, Czechowice-Dziedzice"
+  },
+  {
+    "dgId": "131001057",
+    "tmsId": "1899324",
+    "nazwa": "Jaworzno"
+  },
+  {
+    "dgId": "131101172",
+    "tmsId": "1268395",
+    "nazwa": "Katowice Ligota"
+  },
+  {
+    "dgId": "131102172",
+    "tmsId": "2797694",
+    "nazwa": "Katowice Centrum"
+  },
+  {
+    "dgId": "131102327",
+    "tmsId": "8604240",
+    "nazwa": "Katowice - City Rock"
+  },
+  {
+    "dgId": "131301010",
+    "tmsId": "1268855",
+    "nazwa": "Da Grasso Mysłowice"
+  },
+  {
+    "dgId": "131501061",
+    "tmsId": "1293315",
+    "nazwa": "Rybnik"
+  },
+  {
+    "dgId": "131601058",
+    "tmsId": "1365326",
+    "nazwa": "Siemianowice Slaskie"
+  },
+  {
+    "dgId": "131701172",
+    "tmsId": "1269005",
+    "nazwa": "Sosnowiec"
+  },
+  {
+    "dgId": "131702277",
+    "tmsId": "9091858",
+    "nazwa": "Sosnowiec"
+  },
+  {
+    "dgId": "131801224",
+    "tmsId": "1279325",
+    "nazwa": "Zabrze"
+  },
+  {
+    "dgId": "132101247",
+    "tmsId": "1628216",
+    "nazwa": "Tychy"
+  },
+  {
+    "dgId": "132201280",
+    "tmsId": "2528814",
+    "nazwa": "Bielsko-Biala"
+  },
+  {
+    "dgId": "132201323",
+    "tmsId": "2528814",
+    "nazwa": "Bielsko - Biala"
+  },
+  {
+    "dgId": "132301058",
+    "tmsId": "3638008",
+    "nazwa": "Ruda Slaska"
+  },
+  {
+    "dgId": "132401333",
+    "tmsId": "9045738",
+    "nazwa": "Czeladz"
+  },
+  {
+    "dgId": "140201113",
+    "tmsId": "1861674",
+    "nazwa": "Konskie"
+  },
+  {
+    "dgId": "150101265",
+    "tmsId": "1968438",
+    "nazwa": "Krakow - Czarnowiejska"
+  },
+  {
+    "dgId": "150202067",
+    "tmsId": "1267295",
+    "nazwa": "Krakow - Krowodrza"
+  },
+  {
+    "dgId": "150404163",
+    "tmsId": "1267285",
+    "nazwa": "Krakow - Nowa Huta"
+  },
+  {
+    "dgId": "150505042",
+    "tmsId": "1267605",
+    "nazwa": "Krakow Ruczaj"
+  },
+  {
+    "dgId": "151101277",
+    "tmsId": "3035948",
+    "nazwa": "Oswiecim"
+  },
+  {
+    "dgId": "151201243",
+    "tmsId": "1861564",
+    "nazwa": "Skawina"
+  },
+  {
+    "dgId": "151401194",
+    "tmsId": "8623660",
+    "nazwa": "Bochnia"
+  },
+  {
+    "dgId": "151501262",
+    "tmsId": "2446724",
+    "nazwa": "Zakopane"
+  },
+  {
+    "dgId": "151601312",
+    "tmsId": "4080798",
+    "nazwa": "Jablonka"
+  },
+  {
+    "dgId": "151701315",
+    "tmsId": "8672568",
+    "nazwa": "Nowy Sacz"
+  },
+  {
+    "dgId": "151801312",
+    "tmsId": "8969778",
+    "nazwa": "Rabka - Zdroj"
+  },
+  {
+    "dgId": "151901243",
+    "tmsId": "9203298",
+    "nazwa": "Wieliczka"
+  },
+  {
+    "dgId": "151901262",
+    "tmsId": "9305431",
+    "nazwa": "Bukowina Tatrzanska"
+  },
+  {
+    "dgId": "152301359",
+    "tmsId": "9878893",
+    "nazwa": "Da Grasso Myślenice"
+  },
+  {
+    "dgId": "152501315",
+    "tmsId": "10001923",
+    "nazwa": "Da Grasso Łącko"
+  },
+  {
+    "dgId": "160201128",
+    "tmsId": "1575844",
+    "nazwa": "Mielec"
+  },
+  {
+    "dgId": "160301261",
+    "tmsId": "1343856",
+    "nazwa": "Przemysl"
+  },
+  {
+    "dgId": "160301370",
+    "tmsId": "1343856",
+    "nazwa": "Przemysl"
+  },
+  {
+    "dgId": "160501205",
+    "tmsId": "1340886",
+    "nazwa": "Rzeszow - Srodmiescie"
+  },
+  {
+    "dgId": "160702245",
+    "tmsId": "1612246",
+    "nazwa": "Rzeszow - C.H. NOWY SWIAT"
+  },
+  {
+    "dgId": "21706250",
+    "tmsId": "1643314",
+    "nazwa": "Da Grasso, Gdańsk, Szeroka"
+  },
+  {
+    "dgId": "DERBYNOCA",
+    "tmsId": "3121978",
+    "nazwa": "Da Grasso Derby Nocą"
+  },
+  {
+    "dgId": "130901131",
+    "tmsId": "1922864",
+    "nazwa": "Jastrzębie-Zdrój"
+  },
+  {
+    "dgId": "85002343",
+    "tmsId": "1891104",
+    "nazwa": "Żyrardów"
+  },
+  {
+    "dgId": "131401294",
+    "tmsId": "9180361",
+    "nazwa": "Racibórz, Mickiewicza"
+  },
+  {
+    "dgId": "152401323",
+    "tmsId": "10043343",
+    "nazwa": "Andrychów, Włókniarzy"
+  },
+  {
+    "dgId": "50301361",
+    "tmsId": "1340656",
+    "nazwa": "Zielona Góra, Podgórna"
+  },
+  {
+    "dgId": "101613105",
+    "tmsId": "10051563",
+    "nazwa": "Da Grasso Łódź, Piotrkowska 65"
+  },
+  {
+    "dgId": "nan",
+    "tmsId": "10052823",
+    "nazwa": "Da Grasso Półwiejska, Poznań"
+  },
+  {
+    "dgId": "91701366",
+    "tmsId": "9793646",
+    "nazwa": "Lubin, Drzymały"
+  },
+  {
+    "dgId": "130801374",
+    "tmsId": "10060053",
+    "nazwa": "Czechowice-Dziedzice"
+  },
+  {
+    "dgId": "84701257",
+    "tmsId": "1921814",
+    "nazwa": "Wyszków"
+  },
+  {
+    "dgId": "82704372",
+    "tmsId": "10089323",
+    "nazwa": "Warszawa Powstańców Śląskich"
+  },
+  {
+    "dgId": "80301343",
+    "tmsId": "10150213",
+    "nazwa": "Pocztowa, Tarczyn"
+  },
+  {
+    "dgId": "152101344",
+    "tmsId": "9757816",
+    "nazwa": "Zator, Rynek"
+  },
+  {
+    "dgId": "22001356",
+    "tmsId": "9649206",
+    "nazwa": "Tczew, Sobieskiego"
+  },
+  {
+    "dgId": "150101369",
+    "tmsId": "9871063",
+    "nazwa": "Kraków, Czarnowiejska"
+  },
+  {
+    "dgId": "100801376",
+    "tmsId": "10272123",
+    "nazwa": "Koluszki"
+  },
+  {
+    "dgId": "103317360",
+    "tmsId": "9937573",
+    "nazwa": "Rynek Nowosolna, Łódź"
+  },
+  {
+    "dgId": "10433613",
+    "tmsId": "10433613",
+    "nazwa": "Nowy Dwór Mazowiecki"
+  },
+  {
+    "dgId": "150901262",
+    "tmsId": "10449833",
+    "nazwa": "Nowy Targ"
+  },
+  {
+    "dgId": "160201379",
+    "tmsId": "10493353",
+    "nazwa": "Mielec, Ducha Świętego"
+  },
+  {
+    "dgId": "130701371",
+    "tmsId": "9914363",
+    "nazwa": "Dąbrowa Górnicza, Kołłątaja"
+  },
+  {
+    "dgId": "152101378",
+    "tmsId": "9757816",
+    "nazwa": "Zator, Rynek"
+  },
+  {
+    "dgId": "86801380",
+    "tmsId": "10433613",
+    "nazwa": "Nowy Dwór Mazowiecki"
+  },
+  {
+    "dgId": "150606032",
+    "tmsId": "10519943",
+    "nazwa": "Kraków Starowiślna"
+  },
+  {
+    "dgId": "60201264",
+    "tmsId": "10518293",
+    "nazwa": "Kalisz"
+  },
+  {
+    "dgId": "82803372",
+    "tmsId": "10135933",
+    "nazwa": "Bielany, Warszawa"
+  },
+  {
+    "dgId": "91307345",
+    "tmsId": "10605703",
+    "nazwa": "Wrocław Czajkowskiego"
+  },
+  {
+    "dgId": "103503329",
+    "tmsId": "1901754",
+    "nazwa": "Łódź - górna"
+  },
+  {
+    "dgId": "132601371",
+    "tmsId": "10697242",
+    "nazwa": "Bytom Rynek"
+  },
+  {
+    "dgId": "104001376",
+    "tmsId": "10741201",
+    "nazwa": "Głowno"
+  },
+  {
+    "dgId": "152401359",
+    "tmsId": "10536703",
+    "nazwa": "Wadowice"
+  },
+  {
+    "dgId": "150606387",
+    "tmsId": "10519943",
+    "nazwa": "Kraków Starowiślna"
+  },
+  {
+    "dgId": "70901385",
+    "tmsId": "10721702",
+    "nazwa": "Toruń, Jakuba Suleckiego"
+  },
+  {
+    "dgId": "80602293",
+    "tmsId": "10720872",
+    "nazwa": "Legionowo"
+  },
+  {
+    "dgId": "60301087",
+    "tmsId": "10703332",
+    "nazwa": "Konin"
+  },
+  {
+    "dgId": "152701401",
+    "tmsId": "19001516",
+    "nazwa": "Niepołomice"
+  },
+  {
+    "dgId": "62001395",
+    "tmsId": "19001305",
+    "nazwa": "Mosina"
+  },
+  {
+    "dgId": "150202391",
+    "tmsId": "10596623",
+    "nazwa": "Nila Kraków"
+  },
+  {
+    "dgId": "21401402",
+    "tmsId": "19002253",
+    "nazwa": "Sopot"
+  },
+  {
+    "dgId": "50301384",
+    "tmsId": "1340656",
+    "nazwa": "Zielona Góra, Podgórna"
+  },
+  {
+    "dgId": "20402389",
+    "tmsId": "10718742",
+    "nazwa": "Obrońców Wybrzeża, Gdańsk"
+  },
+  {
+    "dgId": "81501120",
+    "tmsId": "19003188",
+    "nazwa": "Wyszogrodzka Płock"
+  },
+  {
+    "dgId": "81602120",
+    "tmsId": "19003189",
+    "nazwa": "Walecznych Płock"
+  },
+  {
+    "dgId": "91301409",
+    "tmsId": "19006138",
+    "nazwa": "Wrocław, Ścinawska"
+  },
+  {
+    "dgId": "020402389",
+    "tmsId": "1454276",
+    "nazwa": "Gdańsk - Przymorze"
+  },
+  {
+    "dgId": "091301409",
+    "tmsId": "19006138",
+    "nazwa": "Wrocław - Szczepin"
+  },
+  {
+    "dgId": "87029397",
+    "tmsId": "19006077",
+    "nazwa": "Warszawa - Grochów"
+  }
+];
+        
+        let xlsData = null;
+        let kmlFiles = {};
+        let updatedRestaurants = [];
+        let otherRestaurants = [];
+        
+        // Przygotuj mapowanie
+        const mappingData = {};
+        EMBEDDED_TMS_MAPPING.forEach(item => {
+            mappingData[item.dgId] = item.tmsId;
+            try {
+                const normalized = String(parseInt(item.dgId));
+                mappingData[normalized] = item.tmsId;
+            } catch {}
+        });
+        
+        console.log('✅ Wbudowane mapowanie TMS ID:', Object.keys(mappingData).length, 'wariantów');
+        
+        // ===== FUNKCJE POMOCNICZE =====
+        function normalizeDgId(dgId) {
+            if (!dgId) return '';
+            try {
+                return String(parseInt(dgId));
+            } catch {
+                return String(dgId).trim();
+            }
+        }
+        
+        // ===== UPLOAD HANDLER =====
+        function setupDropZone(dropZoneId, fileInputId, onFileLoad) {
+            const dropZone = document.getElementById(dropZoneId);
+            const fileInput = document.getElementById(fileInputId);
+            
+            dropZone.addEventListener('click', () => fileInput.click());
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                if (file) handleFile(file, onFileLoad, dropZoneId.replace('DropZone', 'Status'));
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) handleFile(file, onFileLoad, dropZoneId.replace('DropZone', 'Status'));
+            });
+        }
+        
+        function handleFile(file, callback, statusId) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    callback(data, file.name, statusId);
+                } catch (error) {
+                    showStatus(statusId, 'error', '❌ Błąd podczas wczytywania pliku: ' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        
+        function showStatus(elementId, type, message) {
+            const statusEl = document.getElementById(elementId);
+            statusEl.className = `status ${type}`;
+            statusEl.textContent = message;
+            statusEl.style.display = 'block';
+        }
+        
+        // ===== XLS FILE HANDLER =====
+        function handleXlsFile(data, filename, statusId) {
+            try {
+                const decoder = new TextDecoder('windows-1250');
+                const text = decoder.decode(data);
+                
+                if (text.includes('Zmieniane obszary') || text.includes('Wszystkie dane obszarów')) {
+                    xlsData = parseTextFile(text);
+                    showStatus(statusId, 'success', '✅ Plik XLS wczytany: ' + filename);
+                } else {
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    xlsData = XLSX.utils.sheet_to_json(firstSheet, {header: 1, defval: ''});
+                    showStatus(statusId, 'success', '✅ Plik XLS wczytany: ' + filename);
+                }
+                
+                document.getElementById('convertBtn').disabled = false;
+            } catch (error) {
+                showStatus(statusId, 'error', '❌ Błąd: ' + error.message);
+            }
+        }
+        
+        function parseTextFile(text) {
+            const lines = text.split('\n').map(line => line.trim()).filter(line => line);
+            const data = [];
+            
+            for (const line of lines) {
+                const cells = line.split('\t');
+                data.push(cells);
+            }
+            
+            return data;
+        }
+        
+        // ===== NORMALIZACJA NAZW =====
+        function normalizeText(text) {
+            if (!text) return '';
+            const map = {
+                'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n',
+                'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+                'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N',
+                'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'
+            };
+            let result = text.replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, char => map[char] || char);
+            result = result.replace(/\s*-\s*/g, '_').replace(/\s+/g, '_');
+            result = result.replace(/[^a-zA-Z0-9_]/g, '');
+            result = result.replace(/_+/g, '_');
+            return result.replace(/^_+|_+$/g, '');
+        }
+        
+        // ===== USUNIĘCIE WSPÓŁRZĘDNEJ Z =====
+        function removeZCoordinate(wkt) {
+            if (!wkt || typeof wkt !== 'string') return wkt;
+            return wkt.replace(/([-+]?\d+\.?\d*),([-+]?\d+\.?\d*),[-+]?\d+\.?\d*/g, '$1,$2');
+        }
+        
+        // ===== KONWERSJA WKT DO KML =====
+        function wktToKml(wkt, name, description, color) {
+            if (!wkt || typeof wkt !== 'string') return '';
+            
+            wkt = removeZCoordinate(wkt);
+            
+            const coords = wkt.split(';').map(pair => {
+                const parts = pair.trim().split(',');
+                if (parts.length >= 2) {
+                    const lat = parts[0].trim();
+                    const lon = parts[1].trim();
+                    return `${lon},${lat},0`;
+                }
+                return null;
+            }).filter(c => c !== null).join(' ');
+            
+            if (!coords) return '';
+            
+            return `
+    <Placemark>
+        <name>${escapeXml(name)}</name>
+        <description>${escapeXml(description)}</description>
+        <Style>
+            <LineStyle>
+                <color>ff0000ff</color>
+                <width>2</width>
+            </LineStyle>
+            <PolyStyle>
+                <color>${color}</color>
+            </PolyStyle>
+        </Style>
+        <Polygon>
+            <outerBoundaryIs>
+                <LinearRing>
+                    <coordinates>${coords}</coordinates>
+                </LinearRing>
+            </outerBoundaryIs>
+        </Polygon>
+    </Placemark>`;
+        }
+        
+        function escapeXml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&apos;');
+        }
+        
+        function getCostColor(cost) {
+            const costNum = parseFloat(cost) || 0;
+            if (costNum === 0) return '7f00ff00';
+            if (costNum <= 5) return '7f00ffff';
+            if (costNum <= 8) return '7f0099ff';
+            return '7f0000ff';
+        }
+        
+        // ===== GŁÓWNA FUNKCJA KONWERSJI =====
+        document.getElementById('convertBtn').addEventListener('click', convertToKml);
+        
+        function convertToKml() {
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            const statsContainer = document.getElementById('statsContainer');
+            const updatedContainer = document.getElementById('updatedContainer');
+            const othersContainer = document.getElementById('othersContainer');
+            const downloadAllContainer = document.getElementById('downloadAllContainer');
+            
+            progressBar.style.display = 'block';
+            progressFill.style.width = '0%';
+            progressFill.textContent = '0%';
+            
+            kmlFiles = {};
+            updatedRestaurants = [];
+            otherRestaurants = [];
+            
+            try {
+                // Znajdź restauracje z sekcji "w dniu"
+                const updatedInDayRestaurants = new Set();
+                
+                for (let i = 0; i < xlsData.length; i++) {
+                    const cell = String(xlsData[i][0] || '');
+                    
+                    let sectionDate = null;
+                    let isInDay = false;
+                    
+                    if ((cell.includes('Zmieniane obszary w dniu') || cell.includes('Zmienione obszary w dniu')) && !cell.includes('okresie')) {
+                        const dateMatch = cell.match(/(\d{4}-\d{2}-\d{2})/);
+                        if (dateMatch) {
+                            sectionDate = dateMatch[1];
+                            isInDay = true;
+                        }
+                    } else if (cell.includes('Zmieniane ceny obszarow w dniu') || cell.includes('Zmienione ceny obszarów w dniu')) {
+                        const dateMatch = cell.match(/(\d{4}-\d{2}-\d{2})/);
+                        if (dateMatch) {
+                            sectionDate = dateMatch[1];
+                            isInDay = true;
+                        }
+                    }
+                    
+                    if (isInDay && sectionDate) {
+                        for (let j = i + 1; j < Math.min(i + 5, xlsData.length); j++) {
+                            const headerCell = String(xlsData[j][0] || '').toLowerCase();
+                            if (headerCell.includes('lokal') || headerCell.includes('id_lokalu')) {
+                                const sectionHeaders = xlsData[j];
+                                const sectionIdIdx = sectionHeaders.map(h => String(h || '').trim().toLowerCase()).indexOf('id_lokalu');
+                                
+                                if (sectionIdIdx !== -1) {
+                                    for (let k = j + 1; k < xlsData.length; k++) {
+                                        const row = xlsData[k];
+                                        if (!row[0] || String(row[0]).startsWith('X')) break;
+                                        
+                                        const dgIdRaw = String(row[sectionIdIdx] || '').trim();
+                                        if (dgIdRaw && dgIdRaw !== 'X') {
+                                            const dgId = normalizeDgId(dgIdRaw);
+                                            updatedInDayRestaurants.add(dgId);
+                                        }
+                                    }
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                // Znajdź wszystkie daty aktualizacji
+                const updateDates = new Map();
+                
+                for (let i = 0; i < xlsData.length; i++) {
+                    const cell = String(xlsData[i][0] || '');
+                    
+                    let sectionDate = null;
+                    if (cell.includes('Zmieniane obszary w dniu') || cell.includes('Zmienione obszary w dniu')) {
+                        const dateMatch = cell.match(/(\d{4}-\d{2}-\d{2})/);
+                        if (dateMatch) sectionDate = dateMatch[1];
+                    } else if (cell.includes('Zmieniane ceny obszarow w dniu') || cell.includes('Zmienione ceny obszarów w dniu')) {
+                        const dateMatch = cell.match(/(\d{4}-\d{2}-\d{2})/);
+                        if (dateMatch) sectionDate = dateMatch[1];
+                    } else if (cell.includes('Zmieniane O B S Z A R Y   w okresie')) {
+                        const dateMatch = cell.match(/do\s+(\d{4}-\d{2}-\d{2})/);
+                        if (dateMatch) sectionDate = dateMatch[1];
+                    }
+                    
+                    if (sectionDate) {
+                        for (let j = i + 1; j < Math.min(i + 5, xlsData.length); j++) {
+                            const headerCell = String(xlsData[j][0] || '').toLowerCase();
+                            if (headerCell.includes('lokal') || headerCell.includes('id_lokalu')) {
+                                const sectionHeaders = xlsData[j];
+                                const sectionIdIdx = sectionHeaders.map(h => String(h || '').trim().toLowerCase()).indexOf('id_lokalu');
+                                
+                                if (sectionIdIdx !== -1) {
+                                    for (let k = j + 1; k < xlsData.length; k++) {
+                                        const row = xlsData[k];
+                                        if (!row[0] || String(row[0]).startsWith('X')) break;
+                                        
+                                        const dgIdRaw = String(row[sectionIdIdx] || '').trim();
+                                        if (dgIdRaw && dgIdRaw !== 'X') {
+                                            const dgId = normalizeDgId(dgIdRaw);
+                                            if (!updateDates.has(dgId) || sectionDate > updateDates.get(dgId)) {
+                                                updateDates.set(dgId, sectionDate);
+                                            }
+                                        }
+                                    }
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                // Znajdź sekcję "Wszystkie dane obszarow lokali"
+                let dataHeaderIdx = -1;
+                
+                for (let i = 0; i < xlsData.length; i++) {
+                    const cell = String(xlsData[i][0] || '');
+                    
+                    if (cell.includes('Wszystkie dane obszarow lokali') || cell.includes('Wszystkie dane obszarów lokali')) {
+                        console.log('✅ Znaleziono sekcję "Wszystkie dane" w linii:', i);
+                        
+                        for (let j = i + 1; j < Math.min(i + 10, xlsData.length); j++) {
+                            const fullRow = xlsData[j].map(h => String(h || '').toLowerCase()).join('|');
+                            
+                            if ((fullRow.includes('points') || fullRow.includes('wspolrzedne')) && fullRow.includes('lokal')) {
+                                dataHeaderIdx = j;
+                                console.log('✅ Znaleziono nagłówki w linii:', j);
+                                break;
+                            }
+                        }
+                        
+                        if (dataHeaderIdx !== -1) break;
+                    }
+                }
+                
+                if (dataHeaderIdx === -1) {
+                    throw new Error('Nie znaleziono sekcji "Wszystkie dane obszarow lokali"');
+                }
+                
+                // ===== KLUCZOWA ZMIANA v3.6: STAŁE INDEKSY =====
+                // Sekcja "Wszystkie dane" ma ZAWSZE tę samą strukturę:
+                // [0]=Lokal, [1]=id_lokalu, [2]=wspolrzedne, [3]=nazwa_obszaru,
+                // [4]=ostatnia_zmiana_obszaru, [5]=ostatnia_zmiana_ceny_obszaru,
+                // [6]=koszt, [7]=min_wartosc_zamowienia, [8]=darmowa_dostawa_powyzej_wartosci
+                
+                const restaurants = new Map();
+                
+                for (let i = dataHeaderIdx + 1; i < xlsData.length; i++) {
+                    const row = xlsData[i];
+                    
+                    // STAŁE INDEKSY - 100% niezawodne!
+                    const lokal = (row[0] || '').trim();
+                    const dgIdRaw = (row[1] || '').trim();
+                    const points = (row[2] || '').trim();  // WKT z kolumny 'wspolrzedne'
+                    
+                    if (!lokal || !dgIdRaw || !points || lokal === 'X' || dgIdRaw === 'X') continue;
+                    
+                    const dgId = normalizeDgId(dgIdRaw);
+                    
+                    if (!restaurants.has(dgId)) {
+                        restaurants.set(dgId, {
+                            lokal: lokal,
+                            dgId: dgId,
+                            tmsId: mappingData[dgId] || '',
+                            updateDate: updateDates.get(dgId) || '',
+                            isUpdatedInDay: updatedInDayRestaurants.has(dgId),
+                            zones: []
+                        });
+                    }
+                    
+                    // STAŁE INDEKSY dla wartości - ZAWSZE POPRAWNE!
+                    const nazwaObszaru = (row[3] || '').trim();   // Kolumna D
+                    const koszt = (row[6] || '').trim();          // Kolumna G
+                    const minWartosc = (row[7] || '').trim();     // Kolumna H
+                    const darmowaDostawa = (row[8] || '').trim(); // Kolumna I
+                    
+                    restaurants.get(dgId).zones.push({
+                        wkt: points,
+                        nazwa: nazwaObszaru,
+                        koszt: koszt,
+                        minWartosc: minWartosc,
+                        darmowaDostawa: darmowaDostawa
+                    });
+                }
+                
+                // Sortuj restauracje
+                const sortedRestaurants = Array.from(restaurants.values()).sort((a, b) => {
+                    if (a.updateDate && b.updateDate) {
+                        return b.updateDate.localeCompare(a.updateDate);
+                    }
+                    if (a.updateDate) return -1;
+                    if (b.updateDate) return 1;
+                    return a.lokal.localeCompare(b.lokal);
+                });
+                
+                // Podziel na aktualizowane i pozostałe
+                updatedRestaurants = sortedRestaurants.filter(r => r.isUpdatedInDay);
+                otherRestaurants = sortedRestaurants.filter(r => !r.isUpdatedInDay);
+                
+                // Generuj pliki KML
+                let processed = 0;
+                const total = sortedRestaurants.length;
+                
+                sortedRestaurants.forEach(restaurant => {
+                    const placemarks = restaurant.zones.map(zone => 
+                        wktToKml(
+                            zone.wkt,
+                            zone.nazwa,
+                            `Koszt: ${zone.koszt} PLN\nMin. wartość: ${zone.minWartosc} PLN\nDarmowa dostawa: ${zone.darmowaDostawa}`,
+                            getCostColor(zone.koszt)
+                        )
+                    ).join('\n');
+                    
+                    const kmlContent = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>${restaurant.lokal}</name>
+    <description>Obszary dostawy dla ${restaurant.lokal} (DG ID: ${restaurant.dgId} | TMS ID: ${restaurant.tmsId || 'BRAK'})</description>
+${placemarks}
+  </Document>
+</kml>`;
+                    
+                    const normalizedLokal = normalizeText(restaurant.lokal);
+                    
+                    let filename;
+                    if (restaurant.tmsId) {
+                        filename = `${normalizedLokal}_${restaurant.tmsId}.kml`;
+                    } else {
+                        filename = `${normalizedLokal}_${restaurant.dgId}.kml`;
+                    }
+                    
+                    kmlFiles[filename] = {
+                        content: kmlContent,
+                        lokal: restaurant.lokal,
+                        dgId: restaurant.dgId,
+                        tmsId: restaurant.tmsId,
+                        updateDate: restaurant.updateDate,
+                        isUpdatedInDay: restaurant.isUpdatedInDay,
+                        zonesCount: restaurant.zones.length
+                    };
+                    
+                    processed++;
+                    const progress = Math.round((processed / total) * 100);
+                    progressFill.style.width = progress + '%';
+                    progressFill.textContent = progress + '%';
+                });
+                
+                // Wyświetl wyniki
+                displayStats(sortedRestaurants);
+                displayUpdatedRestaurants();
+                displayOtherRestaurants();
+                
+                statsContainer.style.display = 'block';
+                if (updatedRestaurants.length > 0) updatedContainer.style.display = 'block';
+                if (otherRestaurants.length > 0) othersContainer.style.display = 'block';
+                downloadAllContainer.style.display = 'block';
+                
+            } catch (error) {
+                alert('Błąd podczas konwersji: ' + error.message);
+                console.error(error);
+            }
+        }
+        
+        function displayStats(restaurants) {
+            const statsEl = document.getElementById('stats');
+            const totalZones = restaurants.reduce((sum, r) => sum + r.zones.length, 0);
+            const withTmsId = restaurants.filter(r => r.tmsId).length;
+            const withUpdates = updatedRestaurants.length;
+            
+            statsEl.innerHTML = `
+                <div class="stat-box">
+                    <div class="stat-number">${restaurants.length}</div>
+                    <div class="stat-label">Restauracji</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">${totalZones}</div>
+                    <div class="stat-label">Stref dostaw</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">${withTmsId}</div>
+                    <div class="stat-label">Z TMS ID</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">${withUpdates}</div>
+                    <div class="stat-label">Aktualizacji "w dniu"</div>
+                </div>
+            `;
+        }
+        
+        function displayUpdatedRestaurants() {
+            const listEl = document.getElementById('updatedList');
+            
+            const sortedUpdated = updatedRestaurants.sort((a, b) => {
+                if (a.updateDate && b.updateDate) return b.updateDate.localeCompare(a.updateDate);
+                return a.lokal.localeCompare(b.lokal);
+            });
+            
+            const html = sortedUpdated.map(r => {
+                const filename = Object.keys(kmlFiles).find(key => 
+                    kmlFiles[key].dgId === r.dgId
+                );
+                
+                return `
+                <div class="restaurant-card updated">
+                    <div class="restaurant-name">
+                        ${r.lokal}
+                        ${r.updateDate ? `<span class="update-date">${r.updateDate}</span>` : ''}
+                    </div>
+                    <div class="restaurant-info">
+                        <div class="info-item">📍 <strong>DG ID:</strong> ${r.dgId}</div>
+                        ${r.tmsId ? `<div class="info-item">🔗 <strong>TMS ID:</strong> ${r.tmsId}</div>` : '<div class="info-item">⚠️ <strong>TMS ID:</strong> BRAK</div>'}
+                        <div class="info-item">🗺️ <strong>Strefy:</strong> ${r.zones.length}</div>
+                        <div class="info-item">📁 <strong>Plik:</strong> ${filename}</div>
+                    </div>
+                    <button class="download-btn" onclick="downloadKml('${filename}')">
+                        💾 Pobierz KML
+                    </button>
+                </div>`;
+            }).join('');
+            
+            listEl.innerHTML = html;
+        }
+        
+        function displayOtherRestaurants() {
+            const listEl = document.getElementById('othersList');
+            
+            const sortedOthers = otherRestaurants.sort((a, b) => a.lokal.localeCompare(b.lokal));
+            
+            const html = sortedOthers.map(r => {
+                const filename = Object.keys(kmlFiles).find(key => 
+                    kmlFiles[key].dgId === r.dgId
+                );
+                
+                return `
+                <div class="simple-list-item">
+                    <div>
+                        <div class="simple-list-name">${r.lokal}</div>
+                        <div class="simple-list-info">
+                            DG: ${r.dgId} | TMS: ${r.tmsId || 'BRAK'} | Strefy: ${r.zones.length}
+                        </div>
+                    </div>
+                    <div class="simple-list-actions">
+                        <span class="simple-list-info">${filename}</span>
+                        <button class="simple-download-btn" onclick="downloadKml('${filename}')">
+                            💾 Pobierz
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+            
+            listEl.innerHTML = html;
+        }
+        
+        function downloadKml(filename) {
+            const data = kmlFiles[filename];
+            const blob = new Blob([data.content], {type: 'application/vnd.google-earth.kml+xml'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        async function downloadGroup(isUpdated) {
+            const zip = new JSZip();
+            
+            const restaurants = isUpdated ? updatedRestaurants : otherRestaurants;
+            
+            restaurants.forEach(r => {
+                const filename = Object.keys(kmlFiles).find(key => 
+                    kmlFiles[key].dgId === r.dgId
+                );
+                if (filename) {
+                    zip.file(filename, kmlFiles[filename].content);
+                }
+            });
+            
+            const blob = await zip.generateAsync({type: 'blob'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = isUpdated ? 'aktualizacje_KML.zip' : 'pozostale_KML.zip';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        document.getElementById('downloadUpdatedBtn').addEventListener('click', () => downloadGroup(true));
+        document.getElementById('downloadOthersBtn').addEventListener('click', () => downloadGroup(false));
+        
+        document.getElementById('downloadAllBtn').addEventListener('click', async function() {
+            const zip = new JSZip();
+            
+            Object.entries(kmlFiles).forEach(([filename, data]) => {
+                zip.file(filename, data.content);
+            });
+            
+            const blob = await zip.generateAsync({type: 'blob'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'wszystkie_obszary_KML.zip';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+        
+        // ===== INICJALIZACJA =====
+        setupDropZone('xlsDropZone', 'xlsFile', handleXlsFile);
+    </script>
+</body>
+</html>
